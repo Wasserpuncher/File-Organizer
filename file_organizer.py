@@ -27,11 +27,15 @@ class FileOrganizer:
 
     def _move_file(self, filename, category):
         category_dir = os.path.join(self.directory, category)
-        if not os.path.exists(category_dir):
-            os.makedirs(category_dir)
         src_path = os.path.join(self.directory, filename)
         dst_path = os.path.join(category_dir, filename)
-        shutil.move(src_path, dst_path)
+        if (os.path.islink(category_dir) or
+                (os.path.lexists(category_dir) and not os.path.isdir(category_dir)) or
+                os.path.lexists(dst_path)):
+            print(f"Skipped {filename}: destination is already in use.")
+            return
+        os.makedirs(category_dir, exist_ok=True)
+        shutil.move(src_path, category_dir)
         print(f"Moved: {filename} to {category} directory.")
 
 if __name__ == "__main__":
